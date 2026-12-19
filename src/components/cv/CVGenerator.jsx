@@ -150,8 +150,8 @@ export default function CVGenerator() {
           {session.status === 'denied' ? (
             <>
               <p>This page is only for the site admin.</p>
-              <p>Log in, then open <b>CV generator</b> from the admin sidebar.</p>
-              <a className="cv-gate__button" href="/admin/login">Log in to admin</a>
+              <p>Log in and you’ll come right back here.</p>
+              <a className="cv-gate__button" href="/admin/login?next=/cv">Log in to admin</a>
             </>
           ) : (
             <p>Couldn't reach the backend right now. Please try again later ♡</p>

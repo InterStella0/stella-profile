@@ -2,6 +2,7 @@ import React from 'react';
 import { LuMapPin, LuMail } from 'react-icons/lu';
 import { SiGithub, SiDiscord, SiKofi } from 'react-icons/si';
 import { useContent } from '../data/ContentContext.jsx';
+import SmartImage from './SmartImage';
 
 const socialIcons = { github: SiGithub, discord: SiDiscord, kofi: SiKofi };
 
@@ -33,10 +34,12 @@ export default function About() {
         <div className="about__photo-area">
           <div className="about__photo-circle" />
           <div className="about__photo-bg" />
-          <img
+          <SmartImage
             className="about__photo"
             src={personal.photoAbout}
             alt="portrait"
+            widths={[320, 640]}
+            sizes="280px"
           />
           <span className="about__badge about__badge--dob">{personal.dob}</span>
           <span className="about__badge about__badge--nat">{personal.nationality}</span>

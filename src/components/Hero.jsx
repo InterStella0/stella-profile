@@ -4,6 +4,7 @@ import { useContent } from '../data/ContentContext.jsx';
 import { useCommits } from '../data/useCommits';
 import { prefersReducedMotion } from '../reveal';
 import HeroCommits from './HeroCommits';
+import SmartImage from './SmartImage';
 
 export const socialIcons = { github: SiGithub, discord: SiDiscord, kofi: SiKofi };
 
@@ -82,10 +83,14 @@ export default function Hero() {
         {/* Photo */}
         <div className="hero__photo-col">
           <div className="hero__photo-bg" />
-          <img
+          <SmartImage
             className="hero__photo"
             src={personal.photoHero}
             alt="profile"
+            widths={[320, 640]}
+            sizes="300px"
+            loading="eager"
+            fetchpriority="high"
           />
         </div>
 

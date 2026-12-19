@@ -1,7 +1,10 @@
 import React from 'react';
 import { LuLock, LuExternalLink, LuGithub, LuImages, LuStar, LuZoomIn } from 'react-icons/lu';
+import SmartImage from './SmartImage';
 
 const DEFAULT_PROJECT_IMAGE = '/placeholder/github.svg';
+// Cards are ~340px wide in the 3-column grid, half the screen under 960px, all of it under 600px.
+const THUMB_SIZES = '(max-width: 600px) 100vw, (max-width: 960px) 50vw, 400px';
 
 export function projectImages(p) {
   if (p.images?.length) return p.images;
@@ -26,7 +29,7 @@ export default function WorkCard({ project: p, onGallery, showStatus = false }) 
             onClick={() => onGallery({ images, title: p.title, index: 0 })}
             aria-label={`View ${p.title} full size`}
           >
-            <img className="work-card__thumb" src={images[0]} alt={p.title} loading="lazy" />
+            <SmartImage className="work-card__thumb" src={images[0]} alt={p.title} widths={[480, 960]} sizes={THUMB_SIZES} />
             <span className="work-card__zoom"><LuZoomIn size={18} strokeWidth={1.8} /></span>
           </button>
         ) : (

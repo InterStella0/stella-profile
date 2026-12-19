@@ -12,6 +12,21 @@ def _required(name: str) -> str:
 DATABASE_URL = _required("DATABASE_URL")
 UPLOAD_DIR = os.environ.get("UPLOAD_DIR") or str(Path(__file__).resolve().parent.parent / "uploads")
 
+# Resized/re-encoded images served at /img/ (see app/images.py)
+IMAGE_CACHE_DIR = os.environ.get("IMAGE_CACHE_DIR") or str(Path(__file__).resolve().parent.parent / "cache" / "img")
+# Where the backend fetches images bundled with the frontend (/projects/..., /selfies/...):
+# the nginx container, by its compose service name.
+SITE_INTERNAL_URL = os.environ.get("SITE_INTERNAL_URL", "http://app").rstrip("/")
+# External hosts whose images /img/ may fetch and shrink (https only)
+IMAGE_PROXY_HOSTS = {
+    h.strip().lower()
+    for h in os.environ.get(
+        "IMAGE_PROXY_HOSTS",
+        "raw.githubusercontent.com,user-images.githubusercontent.com,storage.ko-fi.com,i.imgur.com",
+    ).split(",")
+    if h.strip()
+}
+
 ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "")
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
 SECRET_KEY = os.environ.get("SECRET_KEY", "")

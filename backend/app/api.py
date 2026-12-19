@@ -60,7 +60,7 @@ def content(session: Session = Depends(get_session)) -> dict[str, Any]:
     if personal is None:
         raise HTTPException(503, "Content has not been seeded yet")
 
-    # The phone number is private: only /cv shows it (see app.admin's CV session).
+    # The phone number is private: only /cv shows it (see app.cv).
     contact = {"location": personal.location, "email": personal.email}
 
     tags = _ordered(session, SkillTag)

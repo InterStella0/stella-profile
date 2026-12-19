@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { LuX, LuChevronLeft, LuChevronRight } from 'react-icons/lu';
+import SmartImage from './SmartImage';
 
 export default function Lightbox({ images, title, startIndex = 0, onClose }) {
   const [idx, setIdx] = useState(startIndex);
@@ -29,11 +30,15 @@ export default function Lightbox({ images, title, startIndex = 0, onClose }) {
 
       <div className="lightbox__stage" onClick={e => e.stopPropagation()}>
         {isLoading && <div className="lightbox__spinner" />}
-        <img
+        <SmartImage
           key={idx}
           className="lightbox__img"
           src={images[idx]}
           alt={`${title} ${idx + 1}`}
+          widths={[1280, 1920]}
+          sizes="92vw"
+          videoWidth={1280}
+          loading="eager"
           onLoad={() => setIsLoading(false)}
           style={isLoading ? { opacity: 0 } : undefined}
         />

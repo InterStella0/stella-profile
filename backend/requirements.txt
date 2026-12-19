@@ -3,7 +3,9 @@ uvicorn[standard]==0.53.0
 sqlalchemy==2.0.54
 psycopg[binary]==3.3.6
 alembic==1.20.0
-sqladmin==0.32.0
 itsdangerous==2.2.0
 fastapi-storages==0.5.0
 python-multipart==0.0.32
+pillow==13.0.0
+# a static ffmpeg (with libx264) for turning GIFs into MP4 at /img/<w>.mp4
+imageio-ffmpeg==0.8.2

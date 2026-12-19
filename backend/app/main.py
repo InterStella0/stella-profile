@@ -7,8 +7,9 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.cors import CORSMiddleware
 from starlette.types import ASGIApp, Receive, Scope, Send
 
-from app import api, commits, github, kofi, supporters
-from app.admin import session_check_app, setup_admin
+from app import api, commits, github, images, kofi, supporters
+from app.cv import cv_app
+from app.admin_api import app as admin_api
 from app.config import SUPPORTERS_CORS_ORIGINS, UPLOAD_DIR
 
 logging.basicConfig(level=logging.INFO)
@@ -56,6 +57,8 @@ app.include_router(api.router)
 app.include_router(commits.router)
 app.include_router(supporters.router)
 app.include_router(kofi.router)
+app.include_router(images.router)
 app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
-app.mount("/api/cv", session_check_app)
-setup_admin(app)
+app.mount("/api/cv", cv_app)
+# The admin panel itself is a page of the React app (src/admin), served by nginx at /admin.
+app.mount("/api/admin", admin_api)

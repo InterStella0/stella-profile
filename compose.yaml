@@ -19,6 +19,7 @@ services:
       COMMITS_REFRESH_MINUTES: ${COMMITS_REFRESH_MINUTES:-60}
     volumes:
       - ${UPLOADS_PATH:-uploads}:/uploads
+      - image-cache:/cache
     extra_hosts:
       # lets DATABASE_URL use host.docker.internal for a Postgres on the Docker host (Linux)
       - "host.docker.internal:host-gateway"
@@ -54,3 +55,5 @@ services:
 
 volumes:
   uploads:
+  # resized images for /img/ (safe to delete; they are rebuilt on demand)
+  image-cache:

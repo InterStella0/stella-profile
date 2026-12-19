@@ -2,7 +2,8 @@ FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    UPLOAD_DIR=/uploads
+    UPLOAD_DIR=/uploads \
+    IMAGE_CACHE_DIR=/cache/img
 
 WORKDIR /app
 
