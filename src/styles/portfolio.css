@@ -1700,17 +1700,22 @@ body:has(#contact.contact--active)::before {
   to   { opacity: 1; }
 }
 
+.lightbox {
+  /* Room at each side for the prev/next buttons */
+  --lb-side: calc(100vw - 176px);
+}
+
 .lightbox__stage {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  max-width: 92vw;
+  max-width: var(--lb-side);
   max-height: 90vh;
 }
 
 .lightbox__img {
-  max-width: 92vw;
+  max-width: var(--lb-side);
   max-height: 90vh;
   object-fit: contain;
   border-radius: 8px;
@@ -1791,12 +1796,12 @@ body:has(#contact.contact--active)::before {
   background: rgba(255, 255, 255, 0.28);
 }
 
-.lightbox__btn--prev { left: -64px; }
-.lightbox__btn--next { right: -64px; }
+.lightbox__btn--prev { left: 24px; }
+.lightbox__btn--next { right: 24px; }
 
 .lightbox__counter {
   position: absolute;
-  bottom: -36px;
+  bottom: 14px;
   left: 50%;
   transform: translateX(-50%);
   color: #fff;
@@ -2164,6 +2169,9 @@ body:has(#contact.contact--active)::before {
   .commit-graph__months {
     font-size: 10px;
   }
+
+  /* Narrow screens: the buttons sit over the image instead */
+  .lightbox { --lb-side: 92vw; }
 
   .lightbox__btn--prev { left: 8px; }
   .lightbox__btn--next { right: 8px; }

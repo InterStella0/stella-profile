@@ -42,27 +42,28 @@ export default function Lightbox({ images, title, startIndex = 0, onClose }) {
           onLoad={() => setIsLoading(false)}
           style={isLoading ? { opacity: 0 } : undefined}
         />
-
-        {count > 1 && (
-          <>
-            <button
-              className="lightbox__btn lightbox__btn--prev"
-              onClick={prev}
-              aria-label="Previous image"
-            >
-              <LuChevronLeft size={30} strokeWidth={1.5} />
-            </button>
-            <button
-              className="lightbox__btn lightbox__btn--next"
-              onClick={next}
-              aria-label="Next image"
-            >
-              <LuChevronRight size={30} strokeWidth={1.5} />
-            </button>
-            <div className="lightbox__counter">{idx + 1} / {count}</div>
-          </>
-        )}
       </div>
+
+      {/* Pinned to the screen, not the image: the image box is 0×0 until it loads */}
+      {count > 1 && (
+        <>
+          <button
+            className="lightbox__btn lightbox__btn--prev"
+            onClick={e => { e.stopPropagation(); prev(); }}
+            aria-label="Previous image"
+          >
+            <LuChevronLeft size={30} strokeWidth={1.5} />
+          </button>
+          <button
+            className="lightbox__btn lightbox__btn--next"
+            onClick={e => { e.stopPropagation(); next(); }}
+            aria-label="Next image"
+          >
+            <LuChevronRight size={30} strokeWidth={1.5} />
+          </button>
+          <div className="lightbox__counter">{idx + 1} / {count}</div>
+        </>
+      )}
     </div>
   );
 }
