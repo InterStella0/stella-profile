@@ -10,6 +10,9 @@ const STATUSES = ['all', 'active', 'archived', 'experiment'];
 // Cards load a few full rows at a time as you scroll, so the last row is never ragged.
 const ROWS = 3;
 const TOP_TAGS = 6;
+// Columns are auto-fill minmax(280px, 1fr): a card is never much past 2 × 280px, or another
+// column would fit; one column (the whole screen) only on phones.
+const CARD_SIZES = '(max-width: 640px) 100vw, 600px';
 
 const SORTS = {
   new: (a, b) => b.year - a.year || a.title.localeCompare(b.title),
@@ -197,7 +200,7 @@ export default function AllProjects() {
 
         <div className="work__grid projects-list__grid" ref={gridRef}>
           {results.slice(0, limit).map((p, i) => (
-            <WorkCard key={`${p.title}-${i}`} project={p} onGallery={setGallery} showStatus />
+            <WorkCard key={`${p.title}-${i}`} project={p} onGallery={setGallery} showStatus sizes={CARD_SIZES} />
           ))}
         </div>
 

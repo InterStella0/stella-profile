@@ -87,8 +87,9 @@ export default function Hero() {
             className="hero__photo"
             src={personal.photoHero}
             alt="profile"
-            widths={[320, 640]}
-            sizes="300px"
+            widths={[320, 640, 960]}
+            sizes="240px"
+            aspect={234 / 302}
             loading="eager"
             fetchpriority="high"
           />

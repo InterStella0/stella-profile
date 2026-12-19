@@ -9,7 +9,8 @@ export default function SmartImage({
   alt,
   widths = [480, 960],
   sizes,
-  videoWidth = 640,
+  videoWidth = 1280, // GIFs are rarely this wide, and they're never enlarged
+  aspect, // width / height of an object-fit: cover box: the server crops to it
   loading = 'lazy',
   onLoad,
   ...rest
@@ -37,8 +38,8 @@ export default function SmartImage({
   const largest = Math.max(...widths);
   return (
     <img
-      src={imageUrl(src, largest)}
-      srcSet={srcSet(src, widths)}
+      src={imageUrl(src, largest, 'webp', aspect)}
+      srcSet={srcSet(src, widths, aspect)}
       sizes={sizes}
       alt={alt}
       loading={loading}

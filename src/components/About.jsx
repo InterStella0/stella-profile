@@ -38,8 +38,9 @@ export default function About() {
             className="about__photo"
             src={personal.photoAbout}
             alt="portrait"
-            widths={[320, 640]}
+            widths={[320, 640, 960]}
             sizes="280px"
+            aspect={280 / 374}
           />
           <span className="about__badge about__badge--dob">{personal.dob}</span>
           <span className="about__badge about__badge--nat">{personal.nationality}</span>

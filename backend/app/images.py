@@ -1,6 +1,9 @@
 """Smaller copies of the site's images, made on first request and cached on disk.
 
     GET /img/<width>.webp?src=<image>   a still image at most <width> px wide
+        &ar=<w/h>                       ...first cropped around its centre to that aspect ratio, for
+                                        object-fit: cover boxes (a portrait box showing a landscape
+                                        photo would otherwise need a far wider image to stay sharp)
     GET /img/<width>.mp4?src=<image>    an animated GIF as a muted H.264 video (often 10-30x smaller)
 
 `src` is what the content uses: an upload (/uploads/...), an image bundled with the frontend
@@ -41,7 +44,7 @@ MAX_SOURCE_BYTES = 40 * 1024 * 1024
 # Fetched (non-upload) sources are re-checked after this long; uploads are keyed by mtime instead.
 REMOTE_TTL_SECONDS = 7 * 24 * 3600
 # Bump to regenerate every cached file after changing the encoding settings below.
-VERSION = "1"
+VERSION = "2"
 CACHE_CONTROL = "public, max-age=604800"
 
 CACHE_DIR = Path(IMAGE_CACHE_DIR)
@@ -123,13 +126,27 @@ def _flatten_mode(im: Image.Image) -> Image.Image:
     return im.convert("RGBA" if has_alpha else "RGB")
 
 
-def _to_webp(data: bytes, width: int) -> bytes:
+def _crop_to(im: Image.Image, aspect: float) -> Image.Image:
+    """The centre of `im` at width/height == aspect, like object-fit: cover does."""
+    w, h = im.size
+    if w / h > aspect:
+        cw = max(1, round(h * aspect))
+        left = (w - cw) // 2
+        return im.crop((left, 0, left + cw, h))
+    ch = max(1, round(w / aspect))
+    top = (h - ch) // 2
+    return im.crop((0, top, w, top + ch))
+
+
+def _to_webp(data: bytes, width: int, aspect: float | None = None) -> bytes:
     im = Image.open(io.BytesIO(data))
     if getattr(im, "is_animated", False):
         # Animated WebP needs every frame in memory and is still several times bigger than the
         # MP4; GIFs go through /img/<w>.mp4, and the frontend shows the original if that fails.
         raise NotConvertible("animated; use .mp4")
     im = _flatten_mode(ImageOps.exif_transpose(im))
+    if aspect:
+        im = _crop_to(im, aspect)
     size = _fit(im.size, width)
     if size != im.size:
         im = im.resize(size, Image.Resampling.LANCZOS, reducing_gap=3.0)
@@ -150,7 +167,7 @@ def _to_mp4(data: bytes, width: int) -> bytes:
         scale = f"scale='trunc(min({width},iw)/2)*2':-2:flags=lanczos,format=yuv420p"
         result = subprocess.run(
             [FFMPEG, "-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-i", str(src),
-             "-vf", scale, "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "28",
+             "-vf", scale, "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "24",
              "-movflags", "+faststart", str(dst)],
             capture_output=True, timeout=180,
         )
@@ -159,10 +176,10 @@ def _to_mp4(data: bytes, width: int) -> bytes:
         return dst.read_bytes()
 
 
-def _build(source: Path | str, width: int, fmt: str, target: Path) -> None:
+def _build(source: Path | str, width: int, fmt: str, aspect: float | None, target: Path) -> None:
     data = _read_source(source)
     try:
-        encoded = _to_mp4(data, width) if fmt == "mp4" else _to_webp(data, width)
+        encoded = _to_mp4(data, width) if fmt == "mp4" else _to_webp(data, width, aspect)
     except NotConvertible:
         raise
     except Exception as e:  # not an image Pillow can read, truncated file, ...
@@ -173,8 +190,8 @@ def _build(source: Path | str, width: int, fmt: str, target: Path) -> None:
     os.replace(tmp, target)
 
 
-def _cache_path(src: str, source: Path | str, width: int, fmt: str) -> Path:
-    key = f"{VERSION}|{src}|{width}|{fmt}"
+def _cache_path(src: str, source: Path | str, width: int, fmt: str, aspect: float | None) -> Path:
+    key = f"{VERSION}|{src}|{width}|{fmt}|{aspect}"
     if isinstance(source, Path):
         st = source.stat()
         key += f"|{st.st_mtime_ns}|{st.st_size}"
@@ -190,10 +207,10 @@ def _is_fresh(path: Path, local: bool) -> bool:
     return local or age < REMOTE_TTL_SECONDS
 
 
-async def _convert(src: str, source: Path | str, width: int, fmt: str, target: Path) -> None:
+async def _convert(src: str, source: Path | str, width: int, fmt: str, aspect: float | None, target: Path) -> None:
     try:
         async with _convert_slots:
-            await asyncio.to_thread(_build, source, width, fmt, target)
+            await asyncio.to_thread(_build, source, width, fmt, aspect, target)
     except (NotConvertible, urllib.error.URLError, OSError, subprocess.TimeoutExpired) as e:
         if target.exists():  # a stale copy beats nothing while the source is down
             return
@@ -202,11 +219,18 @@ async def _convert(src: str, source: Path | str, width: int, fmt: str, target: P
 
 
 @router.get("/img/{width}.{fmt}")
-async def image(width: int, fmt: str, src: str = Query(..., max_length=2048)) -> FileResponse:
+async def image(
+    width: int,
+    fmt: str,
+    src: str = Query(..., max_length=2048),
+    ar: float | None = Query(None, ge=0.25, le=4),
+) -> FileResponse:
     if width not in WIDTHS or fmt not in MEDIA_TYPES:
         raise HTTPException(404)
+    # Two decimals is plenty, and keeps the number of cached variants small.
+    aspect = round(ar, 2) if ar and fmt == "webp" else None
     source = _resolve(src)
-    target = _cache_path(src, source, width, fmt)
+    target = _cache_path(src, source, width, fmt, aspect)
     local = isinstance(source, Path)
 
     if not _is_fresh(target, local):
@@ -215,7 +239,7 @@ async def image(width: int, fmt: str, src: str = Query(..., max_length=2048)) ->
         try:
             async with lock:
                 if not _is_fresh(target, local):
-                    await _convert(src, source, width, fmt, target)
+                    await _convert(src, source, width, fmt, aspect, target)
         finally:
             if not lock.locked():
                 _key_locks.pop(key, None)

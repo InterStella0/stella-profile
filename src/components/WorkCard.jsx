@@ -3,8 +3,9 @@ import { LuLock, LuExternalLink, LuGithub, LuImages, LuStar, LuZoomIn } from 're
 import SmartImage from './SmartImage';
 
 const DEFAULT_PROJECT_IMAGE = '/placeholder/github.svg';
-// Cards are ~340px wide in the 3-column grid, half the screen under 960px, all of it under 600px.
-const THUMB_SIZES = '(max-width: 600px) 100vw, (max-width: 960px) 50vw, 400px';
+// How wide the card is, so the browser picks a big enough thumbnail. The default fits the
+// front page's full-width 3-column grid (2 columns under 960px, 1 under 600px).
+const HIGHLIGHT_SIZES = '(max-width: 600px) 100vw, (max-width: 960px) 50vw, 33vw';
 
 export function projectImages(p) {
   if (p.images?.length) return p.images;
@@ -12,7 +13,7 @@ export function projectImages(p) {
 }
 
 // One project card, shared by the front page highlights and /projects.
-export default function WorkCard({ project: p, onGallery, showStatus = false }) {
+export default function WorkCard({ project: p, onGallery, showStatus = false, sizes = HIGHLIGHT_SIZES }) {
   const images = projectImages(p);
   const hasGallery = images.length > 1;
   const hasThumbnailImage = images[0] !== DEFAULT_PROJECT_IMAGE;
@@ -29,7 +30,7 @@ export default function WorkCard({ project: p, onGallery, showStatus = false }) 
             onClick={() => onGallery({ images, title: p.title, index: 0 })}
             aria-label={`View ${p.title} full size`}
           >
-            <SmartImage className="work-card__thumb" src={images[0]} alt={p.title} widths={[480, 960]} sizes={THUMB_SIZES} />
+            <SmartImage className="work-card__thumb" src={images[0]} alt={p.title} widths={[480, 640, 960, 1280]} sizes={sizes} />
             <span className="work-card__zoom"><LuZoomIn size={18} strokeWidth={1.8} /></span>
           </button>
         ) : (

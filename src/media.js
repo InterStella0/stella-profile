@@ -17,10 +17,13 @@ function snap(width) {
   return WIDTHS.find(w => w >= width) ?? WIDTHS[WIDTHS.length - 1];
 }
 
-export function imageUrl(src, width, format = 'webp') {
-  return `/img/${snap(width)}.${format}?src=${encodeURIComponent(src)}`;
+// `aspect` (width / height) crops the centre to that shape first; pass the box's aspect
+// for object-fit: cover images, so `sizes` can simply be the box width.
+export function imageUrl(src, width, format = 'webp', aspect) {
+  const ar = aspect ? `&ar=${aspect.toFixed(2)}` : '';
+  return `/img/${snap(width)}.${format}?src=${encodeURIComponent(src)}${ar}`;
 }
 
-export function srcSet(src, widths) {
-  return widths.map(w => `${imageUrl(src, w)} ${snap(w)}w`).join(', ');
+export function srcSet(src, widths, aspect) {
+  return widths.map(w => `${imageUrl(src, w, 'webp', aspect)} ${snap(w)}w`).join(', ');
 }
