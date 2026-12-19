@@ -24,7 +24,7 @@ services:
       GITLAB_URL: ${GITLAB_URL:-https://gitlab.com}
       COMMITS_REFRESH_MINUTES: ${COMMITS_REFRESH_MINUTES:-60}
     volumes:
-      - uploads:/uploads
+      - ${UPLOADS_PATH:?set UPLOADS_PATH in .env}:/uploads
     extra_hosts:
       # lets DATABASE_URL use host.docker.internal for a Postgres on the Docker host (Linux)
       - "host.docker.internal:host-gateway"
@@ -55,6 +55,3 @@ services:
       retries: 3
       start_period: 10s
     logging: *logging
-
-volumes:
-  uploads:
