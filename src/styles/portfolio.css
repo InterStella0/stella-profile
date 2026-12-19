@@ -1734,6 +1734,9 @@ body:has(#contact.contact--active)::before {
 
 .lightbox__spinner::after {
   content: '';
+  /* The stage is 0×0 until the image's dimensions arrive, and a flex item would
+     shrink to fit it, squashing the spinner into a sliver */
+  flex: none;
   width: 40px;
   height: 40px;
   border: 3px solid rgba(255, 255, 255, 0.2);
